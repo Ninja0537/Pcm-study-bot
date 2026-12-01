@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="PCM Study Bot" />
+  <title>PCM 21-Day Smart Study Bot</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.5);
+      border-radius: 9999px;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .msg-enter {
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Header -->
+  <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Bot SVG Avatar -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="8" width="18" height="12" rx="3"></rect>
+            <path d="M12 2v6"></path>
+            <circle cx="12" cy="2" r="1"></circle>
+            <circle cx="9" cy="14" r="1.2" fill="currentColor"></circle>
+            <circle cx="15" cy="14" r="1.2" fill="currentColor"></circle>
+            <path d="M9 17.5h6"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight">PCM 21-Day Study Bot</h1>
+            <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-1.5 py-0.5 rounded">PRO</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Priority Order &bull; 19 Chapters &bull; Formulas &amp; Qs Tracker</p>
+        </div>
+      </div>
+
+      <!-- Focus Timer + Progress + Theme -->
+      <div class="flex items-center gap-2 ml-auto flex-wrap">
+        <!-- Compact Pomodoro Focus Timer -->
+        <div class="bg-slate-100 dark:bg-slate-800 rounded-xl px-2.5 py-1 flex items-center gap-1.5 border border-slate-200/80 dark:border-slate-700">
+          <span class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200" id="timer-display">25:00</span>
+          <button id="timer-toggle-btn" type="button" class="text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-2 py-0.5 rounded-md transition-colors">Start</button>
+          <button id="timer-reset-btn" type="button" title="Reset 25m Timer" class="text-[11px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-1">↺</button>
+        </div>
+
+        <!-- Overall Progress Pill -->
+        <div class="bg-slate-100 dark:bg-slate-800 rounded-xl px-2.5 py-1 flex items-center gap-2 border border-slate-200/80 dark:border-slate-700">
+          <div class="text-right">
+            <div class="text-[10px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">Progress</div>
+            <div class="text-xs font-bold text-indigo-700 dark:text-indigo-400" id="header-progress-text">0 / 19 (0%)</div>
+          </div>
+          <div class="w-12 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div id="header-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button id="theme-toggle-btn" type="button" title="Toggle Dark/Light Mode"
+          class="text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700 transition-colors">
+          🌙
+        </button>
+
+        <button id="reset-progress-btn" type="button" title="Reset Progress"
+          class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 px-2 py-1.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Subject Mini-Stats Strip -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 pb-2 flex items-center gap-2 overflow-x-auto text-[11px]">
+      <span class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800 font-semibold shrink-0" id="stat-phy">⚛️ Physics: 0/6</span>
+      <span class="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border border-purple-200/70 dark:border-purple-800 font-semibold shrink-0" id="stat-chem">🧪 Chemistry: 0/6</span>
+      <span class="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800 font-semibold shrink-0" id="stat-math">📐 Maths: 0/7</span>
+      <span class="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800 font-semibold shrink-0 ml-auto" id="stat-qs">📝 0 Qs Solved</span>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-5xl mx-auto px-3 sm:px-6 flex gap-1 border-t border-slate-100 dark:border-slate-800 overflow-x-auto">
+      <button type="button" data-tab="bot" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap transition-colors">
+        🤖 Study Bot
+      </button>
+      <button type="button" data-tab="roadmap" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition-colors">
+        📅 21-Day Roadmap
+      </button>
+      <button type="button" data-tab="topics" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition-colors">
+        🎯 Sub-topics &amp; 15-20 Qs
+      </button>
+      <button type="button" data-tab="formulas" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition-colors">
+        📐 Formula Sheet
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 flex flex-col">
+
+    <!-- TAB 1: STUDY BOT CHAT -->
+    <section id="tab-bot" class="tab-panel flex-1 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden min-h-[540px] max-h-[calc(100vh-165px)]">
+      <!-- Bot Banner / Pro Tip -->
+      <div class="bg-indigo-50/80 border-b border-indigo-100 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+        <p class="text-xs text-indigo-900">
+          <span class="font-bold">💡 प्रो-टिप:</span> समय कम हो तो बाकी चीज़ें छोड़ दें, पर हर चैप्टर के दिए गए Sub-topics के कम से कम <span class="font-semibold underline">15-20 सवाल</span> ज़रूर लगा लें।
+        </p>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-semibold bg-white text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full" id="bot-day-badge">Day 1 / 21</span>
+          <button id="clear-chat-btn" type="button" class="text-[11px] font-semibold text-indigo-700 hover:text-rose-600 bg-white border border-indigo-200 px-2 py-0.5 rounded-full transition-colors">Clear Chat</button>
+        </div>
+      </div>
+
+      <!-- Chat Messages -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 chat-scroll bg-slate-50/40">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Quick Suggestions -->
+      <div class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto">
+        <span class="text-[11px] font-semibold text-slate-400 uppercase shrink-0 mr-1">Quick Ask:</span>
+        <button type="button" class="quick-ask shrink-0 text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 px-2.5 py-1 rounded-full transition-colors font-medium" data-query="Aaj kya padhun?">📅 Aaj kya padhun?</button>
+        <button type="button" class="quick-ask shrink-0 text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 px-2.5 py-1 rounded-full transition-colors font-medium" data-query="Tier 1">🔥 Tier 1 (7 Days)</button>
+        <button type="button" class="quick-ask shrink-0 text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 px-2.5 py-1 rounded-full transition-colors font-medium" data-query="Tier 2">⚡ Tier 2 (8 Days)</button>
+        <button type="button" class="quick-ask shrink-0 text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 px-2.5 py-1 rounded-full transition-colors font-medium" data-query="Tier 3">🧮 Tier 3 (6 Days)</button>
+        <button type="button" class="quick-ask shrink-0 text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 px-2.5 py-1 rounded-full transition-colors font-medium" data-query="Physics topics">⚛️ Physics</button>
+        <button type="button" class="quick-ask shrink-0 text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 px-2.5 py-1 rounded-full transition-colors font-medium" data-query="Chemistry topics">🧪 Chemistry</button>
+        <button type="button" class="quick-ask shrink-0 text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 px-2.5 py-1 rounded-full transition-colors font-medium" data-query="Maths topics">📐 Maths</button>
+        <button type="button" class="quick-ask shrink-0 text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 px-2.5 py-1 rounded-full transition-colors font-medium" data-query="Formulas">📐 Formulas</button>
+        <button type="button" class="quick-ask shrink-0 text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 px-2.5 py-1 rounded-full transition-colors font-medium" data-query="Mera progress">📊 Progress</button>
+      </div>
+
+      <!-- Chat Input -->
+      <form id="chat-form" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+        <input id="chat-input" type="text" autocomplete="off"
+          placeholder="Koi bhi chapter, topic, Day (e.g. Day 5), ya subject poochhein..."
+          class="flex-1 text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-slate-50 focus:bg-white transition-all" />
+        <button type="submit"
+          class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-sm shrink-0">
+          Send
+        </button>
+      </form>
+    </section>
+
+    <!-- TAB 2: 21-DAY PRIORITY ROADMAP -->
+    <section id="tab-roadmap" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">भाग 1: पढ़ने का सही क्रम (21-Day Priority Order)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Tier 1 (7 दिन) &rarr; Tier 2 (8 दिन) &rarr; Tier 3 (6 दिन) &bull; Prerequisites का ध्यान रखें</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">Tier 1: 7 Days</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-semibold border border-amber-200">Tier 2: 8 Days</span>
+          <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-semibold border border-rose-200">Tier 3: 6 Days</span>
+        </div>
+      </div>
+
+      <div id="roadmap-container" class="space-y-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: MOST REPEATED SUB-TOPICS & 15-20 QS TRACKER -->
+    <section id="tab-topics" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">भाग 2: Most Repeated Sub-topics &amp; 15-20 Qs Tracker</h2>
+            <p class="text-xs sm:text-sm text-slate-500">हर चैप्टर के ज़रूरी टॉपिक्स टिक करें और कम से कम 15-20 सवाल ट्रैक करें।</p>
+          </div>
+          <div class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100" id="total-qs-badge">
+            Total Qs Solved: 0
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+            <button type="button" class="subj-filter px-3 py-1 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm" data-subject="ALL">All</button>
+            <button type="button" class="subj-filter px-3 py-1 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900" data-subject="Physics">Physics (6)</button>
+            <button type="button" class="subj-filter px-3 py-1 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900" data-subject="Chemistry">Chemistry (6)</button>
+            <button type="button" class="subj-filter px-3 py-1 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900" data-subject="Maths">Maths (7)</button>
+          </div>
+
+          <input id="topic-search" type="text" placeholder="Search chapter or sub-topic (e.g. Bohr, Cramer, KMnO4)..."
+            class="flex-1 min-w-[200px] text-xs sm:text-sm px-3 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 4: FORMULA SHEET -->
+    <section id="tab-formulas" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">📐 JEE Mains: 19 Chapters Formula Sheet</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Quick Revision &amp; Key Concepts (80–108 Marks Target) &bull; Chapter-wise Formulas</p>
+          </div>
+          <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100">19 Chapters Covered</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+            <button type="button" class="formula-filter px-3 py-1 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm" data-fsubject="ALL">All (19)</button>
+            <button type="button" class="formula-filter px-3 py-1 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900" data-fsubject="Physics">Physics (6)</button>
+            <button type="button" class="formula-filter px-3 py-1 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900" data-fsubject="Chemistry">Chemistry (6)</button>
+            <button type="button" class="formula-filter px-3 py-1 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900" data-fsubject="Maths">Maths (7)</button>
+          </div>
+          <input id="formula-search" type="text" placeholder="Search formula or chapter (e.g. Bohr, Cramer, Arrhenius)..."
+            class="flex-1 min-w-[200px] text-xs sm:text-sm px-3 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+      <div id="formulas-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg transition-opacity duration-200"></div>
+
+  <script>
+    // ==========================================
+    // 1. COMPLETE GROUNDED DATASET FROM USER
+    // ==========================================
+    const TIERS = [
+      {
+        id: 1,
+        title: "Tier 1: सबसे पहले पढ़ें (आसान + पक्के मार्क्स | पहले 7 दिन)",
+        daysLabel: "Days 1 - 7",
+        desc: "इनमें किसी पुराने चैप्टर की ज़्यादा ज़रूरत नहीं पड़ती और सवाल सीधे फॉर्मूले या NCERT से आते हैं।",
+        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        accentBorder: "border-l-emerald-500",
+        sequences: [
+          { subject: "Physics", flow: "Units & Measurements → EM Waves → Dual Nature of Matter → Atoms & Nuclei", note: "" },
+          { subject: "Chemistry", flow: "Periodic Table → Redox Reactions → Biomolecules", note: "" },
+          { subject: "Maths", flow: "Statistics → Matrices → Determinants", note: "Matrices पढ़ने के बाद ही Determinants पढ़ें" }
+        ]
+      },
+      {
+        id: 2,
+        title: "Tier 2: इसके बाद पढ़ें (ज़्यादा वेटेज + कॉन्सेप्चुअल | अगले 8 दिन)",
+        daysLabel: "Days 8 - 15",
+        desc: "ज़्यादा वेटेज और कॉन्सेप्चुअल चैप्टर्स। Tier 1 के बेसिक्स यहाँ काम आएंगे।",
+        badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
+        accentBorder: "border-l-amber-500",
+        sequences: [
+          { subject: "Physics", flow: "Semiconductors → Gravitation", note: "" },
+          { subject: "Chemistry", flow: "Coordination Compounds → d- and f-Block Elements", note: "Periodic Table के बाद Coordination Compounds बहुत आसान लगेगा" },
+          { subject: "Maths", flow: "Vector Algebra → 3D Geometry", note: "Vector अच्छे से आने के बाद ही 3D Geometry शुरू करें" }
+        ]
+      },
+      {
+        id: 3,
+        title: "Tier 3: अंत में पढ़ें (कैलकुलेशन और प्रैक्टिस वाले | आखिरी 6 दिन)",
+        daysLabel: "Days 16 - 21",
+        desc: "कैलकुलेशन और प्रैक्टिस वाले चैप्टर्स। बेसिक लॉग और इंटीग्रेशन रिवाइज करके बैठें।",
+        badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+        accentBorder: "border-l-rose-500",
+        sequences: [
+          { subject: "Chemistry", flow: "Chemical Kinetics", note: "इसमें थोड़ा बेसिक लॉग और इंटीग्रेशन लगता है" },
+          { subject: "Maths", flow: "Binomial Theorem → Differential Equations", note: "इसमें बेसिक इंटीग्रेशन के फॉर्मूले रिवाइज करके बैठें" }
+        ]
+      }
+    ];
+
+    const CHAPTERS = [
+      // TIER 1 - PHYSICS
+      {
+        id: "phy-units",
+        formulas: [{"label": "प्रतिशत त्रुटि (Percentage Error)", "expr": "Z = AᵖBᑫ / Cʳ  ⇒  (% error in Z) = p(% error in A) + q(% error in B) + r(% error in C)"}, {"label": "Least Count (Vernier Calipers)", "expr": "LC = 1 MSD − 1 VSD"}, {"label": "Least Count (Screw Gauge)", "expr": "LC = Pitch / Total divisions on circular scale"}],
+        subject: "Physics",
+        name: "Units & Measurements",
+        tier: 1,
+        days: "Day 1",
+        order: 1,
+        prereq: "कोई पुराना चैप्टर ज़रूरी नहीं (सीधे फॉर्मूले/NCERT)",
+        subtopics: [
+          "Dimensional Analysis (विमीय विश्लेषण)",
+          "Error Calculation (प्रतिशत त्रुटि)",
+          "Vernier Calipers और Screw Gauge"
+        ],
+        keywords: ["units", "measurements", "dimensional", "error", "vernier", "screw gauge", "विमीय", "त्रुटि"]
+      },
+      {
+        id: "phy-em",
+        formulas: [{"label": "वेव की गति", "expr": "c = 1 / √(μ₀ε₀) = E₀ / B₀"}, {"label": "दिशा (Direction)", "expr": "वेव के चलने की दिशा हमेशा E⃗ × B⃗ की दिशा में होती है।"}, {"label": "औसत ऊर्जा घनत्व (Average Energy Density)", "expr": "u = (1/2)ε₀E₀² = B₀² / (2μ₀)"}],
+        subject: "Physics",
+        name: "EM Waves",
+        tier: 1,
+        days: "Day 2",
+        order: 2,
+        prereq: "Units & Measurements के बाद",
+        subtopics: [
+          "E और B वेक्टर की दिशा (E × B)",
+          "वेव की स्पीड (c = 1/√(μ₀ε₀))",
+          "स्पेक्ट्रम के उपयोग"
+        ],
+        keywords: ["em waves", "electromagnetic", "vector", "speed", "spectrum", "स्पेक्ट्रम", "वेव"]
+      },
+      {
+        id: "phy-dual",
+        formulas: [{"label": "फोटॉन की ऊर्जा", "expr": "E = hν = hc / λ ≈ 12400 / λ(in Å) eV"}, {"label": "Einstein’s Photoelectric Equation", "expr": "Kmax = eV₀ = hν − φ₀  (जहाँ φ₀ = hν₀ वर्क फंक्शन है)"}, {"label": "de-Broglie Wavelength", "expr": "λ = h / p = h / mv = h / √(2mK)"}, {"label": "इलेक्ट्रॉन के लिए शॉर्टकट", "expr": "λ (in Å) ≈ 12.27 / √V  (जहाँ V वोल्टेज है)"}],
+        subject: "Physics",
+        name: "Dual Nature of Matter",
+        tier: 1,
+        days: "Day 3",
+        order: 3,
+        prereq: "सीधे फॉर्मूले और ग्राफ आधारित",
+        subtopics: [
+          "Photoelectric Effect के ग्राफ",
+          "Einstein's Equation",
+          "de-Broglie Wavelength (λ = h/p)"
+        ],
+        keywords: ["dual nature", "photoelectric", "einstein", "de-broglie", "wavelength", "lambda"]
+      },
+      {
+        id: "phy-atoms",
+        formulas: [{"label": "Bohr’s Radius (rₙ)", "expr": "rₙ = 0.529 × (n² / Z) Å"}, {"label": "Velocity (vₙ)", "expr": "vₙ = 2.18 × 10⁶ × (Z / n) m/s"}, {"label": "Energy (Eₙ)", "expr": "Eₙ = −13.6 × (Z² / n²) eV"}, {"label": "Rydberg Formula", "expr": "1/λ = R · Z² (1/n₁² − 1/n₂²)"}, {"label": "Nuclear Radius", "expr": "R = R₀ A¹/³  (R₀ ≈ 1.2 × 10⁻¹⁵ m)"}, {"label": "Mass Defect & Binding Energy", "expr": "Δm = [Z mₚ + (A − Z)mₙ] − M_nucleus तथा BE = Δm × 931.5 MeV"}],
+        subject: "Physics",
+        name: "Atoms & Nuclei",
+        tier: 1,
+        days: "Day 4-5",
+        order: 4,
+        prereq: "Dual Nature के बाद",
+        subtopics: [
+          "Bohr's Model (Radius, Velocity, Energy का अनुपात)",
+          "Hydrogen Spectrum की लाइन्स",
+          "Binding Energy per nucleon",
+          "Mass Defect"
+        ],
+        keywords: ["atoms", "nuclei", "bohr", "hydrogen spectrum", "binding energy", "mass defect", "radius", "velocity"]
+      },
+      // TIER 1 - CHEMISTRY
+      {
+        id: "chem-periodic",
+        formulas: [{"label": "Ionization Enthalpy अपवाद", "expr": "Be > B और N > O  (Half-filled और Full-filled स्थिरता के कारण)"}, {"label": "Electron Gain Enthalpy क्रम", "expr": "Cl > F > Br > I  (हैलोजन में क्लोरीन सबसे ज़्यादा)"}, {"label": "Ionic Radius (Isoelectronic)", "expr": "N³⁻ > O²⁻ > F⁻ > Na⁺ > Mg²⁺"}],
+        subject: "Chemistry",
+        name: "Periodic Table",
+        tier: 1,
+        days: "Day 1-2",
+        order: 1,
+        prereq: "सीधे NCERT और ट्रेंड्स आधारित (Coordination Compounds का बेस)",
+        subtopics: [
+          "Atomic/Ionic Radius का क्रम",
+          "Ionization Enthalpy के अपवाद (Exceptions)",
+          "Electronegativity"
+        ],
+        keywords: ["periodic", "radius", "ionization", "enthalpy", "electronegativity", "अपवाद", "exceptions"]
+      },
+      {
+        id: "chem-redox",
+        formulas: [{"label": "Equivalent Weight", "expr": "E = Molar Mass / n-factor"}, {"label": "Acidic Medium में KMnO₄ का n-factor", "expr": "5  (MnO₄⁻ → Mn²⁺)"}, {"label": "Acidic Medium में K₂Cr₂O₇ का n-factor", "expr": "6  (Cr₂O₇²⁻ → 2Cr³⁺)"}],
+        subject: "Chemistry",
+        name: "Redox Reactions",
+        tier: 1,
+        days: "Day 3-4",
+        order: 2,
+        prereq: "Periodic Table के बाद",
+        subtopics: [
+          "Oxidation Number निकालना",
+          "Disproportionation Reactions",
+          "Equivalent Weight (n-factor)"
+        ],
+        keywords: ["redox", "oxidation", "disproportionation", "equivalent weight", "n-factor"]
+      },
+      {
+        id: "chem-bio",
+        formulas: [{"label": "Glucose + HI (Δ)", "expr": "n-Hexane बनाता है (सीधी कार्बन चेन का सबूत)"}, {"label": "Non-reducing Sugar", "expr": "Sucrose  (बाकी Maltose, Lactose, Glucose सभी Reducing हैं)"}, {"label": "DNA & RNA Bases", "expr": "DNA में A=T (2 H-bonds), G≡C (3 H-bonds) | RNA में Thymine की जगह Uracil (U) होता है।"}],
+        subject: "Chemistry",
+        name: "Biomolecules",
+        tier: 1,
+        days: "Day 5-6",
+        order: 3,
+        prereq: "सिर्फ NCERT आधारित (पक्के मार्क्स)",
+        subtopics: [
+          "Carbohydrates (Glucose के रिएक्शन, Reducing/Non-reducing sugars)",
+          "Amino Acids (Essential vs Non-essential)",
+          "Vitamins की कमी से होने वाले रोग (सिर्फ NCERT)"
+        ],
+        keywords: ["biomolecules", "carbohydrates", "glucose", "reducing", "amino acids", "vitamins", "रोग"]
+      },
+      // TIER 1 - MATHS
+      {
+        id: "math-stats",
+        formulas: [{"label": "Mean (x̄)", "expr": "x̄ = Σxᵢ / N"}, {"label": "Variance (σ²)", "expr": "σ² = (Σxᵢ² / N) − (x̄)²"}, {"label": "Standard Deviation (σ)", "expr": "σ = √Variance"}, {"label": "Data Shift Property", "expr": "हर संख्या में a जोड़ने/घटाने पर Variance नहीं बदलता। हर संख्या को k से गुणा करने पर नया Variance = k²σ²।"}],
+        subject: "Maths",
+        name: "Statistics",
+        tier: 1,
+        days: "Day 2-3",
+        order: 1,
+        prereq: "सीधे फॉर्मूले आधारित",
+        subtopics: [
+          "Mean, Variance (σ²), और Standard Deviation के फॉर्मूले (खासकर जब डेटा में कुछ जोड़ा या गुणा किया जाए)"
+        ],
+        keywords: ["statistics", "mean", "variance", "standard deviation", "sigma"]
+      },
+      {
+        id: "math-matrices",
+        formulas: [{"label": "Inverse", "expr": "A⁻¹ = adj(A) / |A|  (शर्त: |A| ≠ 0)"}, {"label": "Adjoint की मुख्य प्रॉपर्टीज़ (n × n मैट्रिक्स के लिए)", "expr": "|adj(A)| = |A|ⁿ⁻¹,  adj(adj(A)) = |A|ⁿ⁻² A,  |kA| = kⁿ |A|"}],
+        subject: "Maths",
+        name: "Matrices",
+        tier: 1,
+        days: "Day 4-5",
+        order: 2,
+        prereq: "Determinants से पहले ज़रूर पढ़ें",
+        subtopics: [
+          "Adjoint और Inverse की प्रॉपर्टीज़",
+          "Symmetric और Skew-symmetric Matrices",
+          "Aⁿ निकालने वाले पैटर्न सवाल"
+        ],
+        keywords: ["matrices", "matrix", "adjoint", "inverse", "symmetric", "skew-symmetric", "power"]
+      },
+      {
+        id: "math-det",
+        formulas: [{"label": "Unique Solution (Cramer’s Rule)", "expr": "Δ ≠ 0"}, {"label": "Infinite Solutions", "expr": "Δ = 0 तथा Δ₁ = Δ₂ = Δ₃ = 0"}, {"label": "No Solution", "expr": "Δ = 0 तथा Δ₁, Δ₂, Δ₃ में से कम से कम एक ≠ 0"}],
+        subject: "Maths",
+        name: "Determinants",
+        tier: 1,
+        days: "Day 6-7",
+        order: 3,
+        prereq: "Matrices पढ़ने के बाद ही Determinants पढ़ें",
+        subtopics: [
+          "Cramer's Rule (System of Linear Equations - No solution, Unique, Infinite solutions की शर्तें - सबसे ज़रूरी)"
+        ],
+        keywords: ["determinants", "cramer", "linear equations", "no solution", "unique", "infinite"]
+      },
+
+      // TIER 2 - PHYSICS
+      {
+        id: "phy-semi",
+        formulas: [{"label": "Intrinsic Semiconductor", "expr": "nₑ = nₕ = nᵢ"}, {"label": "Extrinsic Semiconductor (Mass Action Law)", "expr": "nₑ · nₕ = nᵢ²"}, {"label": "De Morgan's Theorems (Logic Gates)", "expr": "(A + B)̄ = Ā · B̄ तथा (A · B)̄ = Ā + B̄"}],
+        subject: "Physics",
+        name: "Semiconductors",
+        tier: 2,
+        days: "Day 8-10",
+        order: 5,
+        prereq: "Tier 1 Physics के बाद",
+        subtopics: [
+          "Logic Gates (AND, OR, NAND, NOR के कॉम्बिनेशन)",
+          "Zener Diode (Voltage Regulator)",
+          "Forward/Reverse Bias"
+        ],
+        keywords: ["semiconductors", "logic gates", "and", "or", "nand", "nor", "zener", "diode", "bias"]
+      },
+      {
+        id: "phy-grav",
+        formulas: [{"label": "गुरुत्वाकर्षण बल", "expr": "F = G m₁m₂ / r²"}, {"label": "ऊँचाई (h) पर g", "expr": "gₕ = g(1 − 2h/R)  (यदि h ≪ R)"}, {"label": "गहराई (d) पर g", "expr": "g_d = g(1 − d/R)"}, {"label": "Escape Velocity (vₑ)", "expr": "vₑ = √(2GM/R) = √(2gR) ≈ 11.2 km/s"}, {"label": "Orbital Velocity (vₒ)", "expr": "vₒ = √(GM/R) = vₑ / √2"}, {"label": "Kepler's 3rd Law", "expr": "T² ∝ r³"}],
+        subject: "Physics",
+        name: "Gravitation",
+        tier: 2,
+        days: "Day 11-13",
+        order: 6,
+        prereq: "Semiconductors के बाद",
+        subtopics: [
+          "ऊँचाई (h) और गहराई (d) के साथ g में बदलाव",
+          "Escape Velocity",
+          "Orbital Velocity",
+          "Kepler’s Laws"
+        ],
+        keywords: ["gravitation", "gravity", "escape velocity", "orbital", "kepler", "ऊँचाई", "गहराई"]
+      },
+      // TIER 2 - CHEMISTRY
+      {
+        id: "chem-coord",
+        formulas: [{"label": "Effective Atomic Number (EAN)", "expr": "EAN = Z − Oxidation State + 2 × (Coordination Number)"}, {"label": "CFSE (Octahedral के लिए)", "expr": "CFSE = [−0.4 n(t₂g) + 0.6 n(eg)]Δₒ + Pairing Energy"}, {"label": "Strong Field Ligands (जो पेयरिंग कराते हैं)", "expr": "CO, CN⁻, en, NH₃"}],
+        subject: "Chemistry",
+        name: "Coordination Compounds",
+        tier: 2,
+        days: "Day 8-11",
+        order: 4,
+        prereq: "Periodic Table के बाद यह बहुत आसान लगेगा",
+        subtopics: [
+          "Hybridization और Geometry (VBT)",
+          "Crystal Field Splitting Energy (CFSE)",
+          "Magnetic Nature (Paramagnetic/Diamagnetic)",
+          "Structural/Optical Isomerism"
+        ],
+        keywords: ["coordination", "hybridization", "vbt", "cfse", "crystal field", "magnetic", "isomerism"]
+      },
+      {
+        id: "chem-df",
+        formulas: [{"label": "Spin-only Magnetic Moment", "expr": "μ = √(n(n + 2)) BM  (जहाँ n = अयुग्मित इलेक्ट्रॉनों की संख्या)"}, {"label": "महत्वपूर्ण ऑक्साइड्स का स्वभाव", "expr": "MnO (Basic), MnO₂ (Amphoteric), Mn₂O₇ (Acidic)"}],
+        subject: "Chemistry",
+        name: "d- and f-Block Elements",
+        tier: 2,
+        days: "Day 12-15",
+        order: 5,
+        prereq: "Coordination Compounds के बाद",
+        subtopics: [
+          "KMnO₄ और K₂Cr₂O₇ की बनाने की विधि और रिएक्शन",
+          "Magnetic Moment (μ = √(n(n+2)))",
+          "Lanthanoid Contraction"
+        ],
+        keywords: ["d-block", "f-block", "d and f", "kmno4", "k2cr2o7", "magnetic moment", "lanthanoid contraction"]
+      },
+      // TIER 2 - MATHS
+      {
+        id: "math-vec",
+        formulas: [{"label": "Dot Product & Projection", "expr": "a⃗ · b⃗ = |a⃗||b⃗| cosθ  |  Projection of a⃗ on b⃗: (a⃗ · b⃗) / |b⃗|"}, {"label": "Cross Product", "expr": "a⃗ × b⃗ = |a⃗||b⃗| sinθ n̂"}, {"label": "Scalar Triple Product", "expr": "[a⃗ b⃗ c⃗] = a⃗ · (b⃗ × c⃗)  (यदि यह 0 है, तो तीनों वेक्टर Coplanar हैं)"}, {"label": "Vector Triple Product", "expr": "a⃗ × (b⃗ × c⃗) = (a⃗ · c⃗)b⃗ − (a⃗ · b⃗)c⃗"}],
+        subject: "Maths",
+        name: "Vector Algebra",
+        tier: 2,
+        days: "Day 9-11",
+        order: 4,
+        prereq: "3D Geometry से पहले अच्छे से तैयार करें",
+        subtopics: [
+          "Scalar Triple Product ([a b c])",
+          "Vector Triple Product",
+          "Projection of a vector",
+          "Cross Product से एरिया निकालना"
+        ],
+        keywords: ["vector", "scalar triple", "vector triple", "projection", "cross product", "area"]
+      },
+      {
+        id: "math-3d",
+        formulas: [{"label": "दो बिंदुओं के बीच दूरी", "expr": "d = √[(x₂−x₁)² + (y₂−y₁)² + (z₂−z₁)²]"}, {"label": "Direction Cosines", "expr": "l² + m² + n² = 1"}, {"label": "दो लाइनों के बीच कोण", "expr": "cosθ = |(b⃗₁ · b⃗₂) / (|b⃗₁||b⃗₂|)|"}, {"label": "Shortest Distance (Skew Lines)", "expr": "d = |((a⃗₂ − a⃗₁) · (b⃗₁ × b⃗₂)) / |b⃗₁ × b⃗₂||"}, {"label": "Shortest Distance (Parallel Lines)", "expr": "d = |((a⃗₂ − a⃗₁) × b⃗) / |b⃗||"}],
+        subject: "Maths",
+        name: "3D Geometry",
+        tier: 2,
+        days: "Day 12-15",
+        order: 5,
+        prereq: "Vector अच्छे से आने के बाद ही 3D Geometry शुरू करें",
+        subtopics: [
+          "दो Skew Lines के बीच की Shortest Distance (सबसे ज़्यादा पूछा जाने वाला सवाल)",
+          "Foot of Perpendicular",
+          "Image of a Point"
+        ],
+        keywords: ["3d", "geometry", "skew lines", "shortest distance", "foot of perpendicular", "image"]
+      },
+
+      // TIER 3 - CHEMISTRY
+      {
+        id: "chem-kinetics",
+        formulas: [{"label": "Zero Order Reaction", "expr": "k = ([R]₀ − [R]) / t तथा Half-life t₁/₂ = [R]₀ / 2k"}, {"label": "First Order Reaction", "expr": "k = (2.303 / t) log([R]₀ / [R]) तथा Half-life t₁/₂ = 0.693 / k"}, {"label": "Arrhenius Equation", "expr": "k = A e^(−Ea/RT) या log(k₂/k₁) = (Eₐ / 2.303R)(1/T₁ − 1/T₂)"}],
+        subject: "Chemistry",
+        name: "Chemical Kinetics",
+        tier: 3,
+        days: "Day 16-18",
+        order: 6,
+        prereq: "इसमें थोड़ा बेसिक लॉग और इंटीग्रेशन लगता है",
+        subtopics: [
+          "First Order Reaction (Half-life t₁/₂ और Rate Constant k के सवाल)",
+          "Arrhenius Equation",
+          "Order of Reaction पहचानना"
+        ],
+        keywords: ["kinetics", "first order", "half-life", "rate constant", "arrhenius", "order of reaction"]
+      },
+      // TIER 3 - MATHS
+      {
+        id: "math-binom",
+        formulas: [{"label": "General Term ((x + y)ⁿ में)", "expr": "Tᵣ₊₁ = ⁿCᵣ xⁿ⁻ʳ yʳ"}, {"label": "Middle Term", "expr": "यदि n सम (Even) है, तो (n/2 + 1)ᵗʰ टर्म। यदि n विषम (Odd) है, तो ((n+1)/2)ᵗʰ और ((n+3)/2)ᵗʰ टर्म।"}, {"label": "Binomial Coefficients का योग", "expr": "ⁿC₀ + ⁿC₁ + ⁿC₂ + ... + ⁿCₙ = 2ⁿ"}],
+        subject: "Maths",
+        name: "Binomial Theorem",
+        tier: 3,
+        days: "Day 16-18",
+        order: 6,
+        prereq: "कैलकुलेशन और पैटर्न प्रैक्टिस",
+        subtopics: [
+          "General Term (Tᵣ₊₁)",
+          "Independent Term of x",
+          "Remainder (शेषफल) निकालने वाले सवाल"
+        ],
+        keywords: ["binomial", "general term", "independent term", "remainder", "शेषफल"]
+      },
+      {
+        id: "math-de",
+        formulas: [{"label": "Linear Differential Equation", "expr": "dy/dx + Py = Q  (जहाँ P, Q सिर्फ x के फंक्शन हैं)"}, {"label": "Integrating Factor (IF)", "expr": "IF = e^(∫P dx)"}, {"label": "General Solution", "expr": "y · (IF) = ∫(Q · IF) dx + C"}],
+        subject: "Maths",
+        name: "Differential Equations",
+        tier: 3,
+        days: "Day 19-21",
+        order: 7,
+        prereq: "इसमें बेसिक इंटीग्रेशन के फॉर्मूले रिवाइज करके बैठें",
+        subtopics: [
+          "Linear Differential Equation (dy/dx + Py = Q)",
+          "Integrating Factor (I.F.)",
+          "Variable Separable फॉर्म"
+        ],
+        keywords: ["differential", "linear", "integrating factor", "variable separable", "dy/dx"]
+      }
+    ];
+
+    const PRO_TIP = "अगर आपके पास समय कम है, तो किसी भी चैप्टर में बाकी चीज़ें छोड़ दें लेकिन दिए गए Sub-topics के कम से कम 15-20 सवाल ज़रूर लगा लें।";
+
+    // ==========================================
+    // 2. STATE MANAGEMENT (with safe localStorage)
+    // ==========================================
+    const STORAGE_KEY = "pcm_21day_bot_state_v1";
+
+    function loadState() {
+      const defaults = {
+        completedChapters: {}, // { chapterId: true }
+        checkedSubtopics: {},  // { "chapterId::index": true }
+        questionCounts: {},    // { chapterId: number }
+        currentDay: 1,
+        subjectFilter: "ALL",
+        searchQuery: ""
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaults,
+          ...parsed,
+          completedChapters: parsed.completedChapters || {},
+          checkedSubtopics: parsed.checkedSubtopics || {},
+          questionCounts: parsed.questionCounts || {}
+        };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    // ==========================================
+    // 3. UI HELPERS & TOAST
+    // ==========================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2400);
+    }
+
+    function subjectBadge(subject) {
+      if (subject === "Physics") return "bg-blue-50 text-blue-700 border-blue-200";
+      if (subject === "Chemistry") return "bg-purple-50 text-purple-700 border-purple-200";
+      return "bg-teal-50 text-teal-700 border-teal-200";
+    }
+
+    function tierBadge(tier) {
+      if (tier === 1) return "bg-emerald-50 text-emerald-700 border-emerald-200";
+      if (tier === 2) return "bg-amber-50 text-amber-700 border-amber-200";
+      return "bg-rose-50 text-rose-700 border-rose-200";
+    }
+
+    function updateProgressUI() {
+      const total = CHAPTERS.length;
+      const done = CHAPTERS.filter(c => state.completedChapters[c.id]).length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("header-progress-text").textContent = `${done} / ${total} Chapters (${pct}%)`;
+      document.getElementById("header-progress-bar").style.width = `${pct}%`;
+
+      const totalQs = CHAPTERS.reduce((sum, c) => sum + (state.questionCounts[c.id] || 0), 0);
+      document.getElementById("total-qs-badge").textContent = `Total Qs Solved: ${totalQs}`;
+      document.getElementById("header-progress-text").textContent = `${done} / ${total} (${pct}%)`;
+
+      const phyDone = CHAPTERS.filter(c => c.subject === "Physics" && state.completedChapters[c.id]).length;
+      const chemDone = CHAPTERS.filter(c => c.subject === "Chemistry" && state.completedChapters[c.id]).length;
+      const mathDone = CHAPTERS.filter(c => c.subject === "Maths" && state.completedChapters[c.id]).length;
+      document.getElementById("stat-phy").textContent = `⚛️ Physics: ${phyDone}/6`;
+      document.getElementById("stat-chem").textContent = `🧪 Chemistry: ${chemDone}/6`;
+      document.getElementById("stat-math").textContent = `📐 Maths: ${mathDone}/7`;
+      document.getElementById("stat-qs").textContent = `📝 ${totalQs} Qs Solved`;
+
+      // Estimate current day based on completed chapters (1 to 21)
+      const estDay = Math.min(21, Math.max(1, Math.round((done / total) * 20) + 1));
+      state.currentDay = estDay;
+      document.getElementById("bot-day-badge").textContent = `Day ${estDay} / 21`;
+    }
+
+    // ==========================================
+    // 4. MUTATION ACTIONS
+    // ==========================================
+    function toggleChapterDone(chId) {
+      state.completedChapters[chId] = !state.completedChapters[chId];
+      if (!state.completedChapters[chId]) delete state.completedChapters[chId];
+      saveState();
+      updateProgressUI();
+      renderRoadmap();
+      renderTopics();
+      renderFormulas();
+      const ch = CHAPTERS.find(c => c.id === chId);
+      showToast(state.completedChapters[chId] ? `✅ ${ch.name} completed!` : `↩️ ${ch.name} marked pending`);
+    }
+
+    function toggleSubtopic(chId, idx) {
+      const key = `${chId}::${idx}`;
+      state.checkedSubtopics[key] = !state.checkedSubtopics[key];
+      if (!state.checkedSubtopics[key]) delete state.checkedSubtopics[key];
+      saveState();
+      renderTopics();
+    }
+
+    function addQuestions(chId, delta) {
+      const prev = state.questionCounts[chId] || 0;
+      const next = Math.max(0, prev + delta);
+      state.questionCounts[chId] = next;
+      saveState();
+      updateProgressUI();
+      renderTopics();
+      renderRoadmap();
+      const ch = CHAPTERS.find(c => c.id === chId);
+      if (next >= 15 && prev < 15) {
+        showToast(`🔥 Badhiya! ${ch.name} ke ${next} सवाल हो गए (15-20 target hit)!`);
+      } else {
+        showToast(`📝 ${ch.name}: ${next} Qs logged`);
+      }
+    }
+
+    // ==========================================
+    // 5. TAB SWITCHING
+    // ==========================================
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle("border-indigo-600", active);
+        btn.classList.toggle("text-indigo-600", active);
+        btn.classList.toggle("font-semibold", active);
+        btn.classList.toggle("border-transparent", !active);
+        btn.classList.toggle("text-slate-600", !active);
+        btn.classList.toggle("font-medium", !active);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // ==========================================
+    // 6. RENDER ROADMAP (TAB 2)
+    // ==========================================
+    function renderRoadmap() {
+      const container = document.getElementById("roadmap-container");
+      container.innerHTML = TIERS.map(tier => {
+        const tierChapters = CHAPTERS.filter(c => c.tier === tier.id);
+        const doneCount = tierChapters.filter(c => state.completedChapters[c.id]).length;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 border-l-4 ${tier.accentBorder} p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${tier.badgeClass}">${tier.daysLabel}</span>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">${tier.title}</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">${tier.desc}</p>
+              </div>
+              <span class="text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">${doneCount}/${tierChapters.length} Done</span>
+            </div>
+
+            <!-- Priority Sequence Flow -->
+            <div class="bg-slate-50 rounded-xl p-3 space-y-2 border border-slate-100">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">पढ़ने का क्रम (Sequence)</div>
+              ${tier.sequences.map(seq => `
+                <div class="text-xs sm:text-sm flex flex-wrap items-baseline gap-1.5">
+                  <span class="font-semibold px-2 py-0.5 rounded border text-[11px] ${subjectBadge(seq.subject)}">${seq.subject}</span>
+                  <span class="font-medium text-slate-800">${seq.flow}</span>
+                  ${seq.note ? `<span class="text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">⚠️ ${seq.note}</span>` : ""}
+                </div>
+              `).join("")}
+            </div>
+
+            <!-- Chapters Checklist Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${tierChapters.map(ch => {
+                const isDone = !!state.completedChapters[ch.id];
+                const qCount = state.questionCounts[ch.id] || 0;
+                return `
+                  <div class="p-3 rounded-xl border ${isDone ? "bg-emerald-50/50 border-emerald-200" : "bg-white border-slate-200"} flex flex-col justify-between gap-2 transition-colors">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${subjectBadge(ch.subject)}">${ch.subject}</span>
+                        <span class="text-[10px] font-medium text-slate-400 ml-1">${ch.days}</span>
+                        <h4 class="text-sm font-bold text-slate-900 mt-1 ${isDone ? "line-through text-slate-500" : ""}">${ch.name}</h4>
+                      </div>
+                      <button type="button" data-toggle-ch="${ch.id}"
+                        class="shrink-0 w-6 h-6 rounded-lg border flex items-center justify-center text-xs transition-colors ${isDone ? "bg-emerald-600 border-emerald-600 text-white" : "border-slate-300 text-transparent hover:border-indigo-500"}">
+                        ✓
+                      </button>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
+                      <span class="${qCount >= 15 ? "text-emerald-700 font-semibold" : "text-slate-500"}">Qs: ${qCount}/20</span>
+                      <button type="button" data-ask-ch="${ch.name}" class="text-indigo-600 hover:underline font-medium">Ask Bot &rarr;</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-toggle-ch]").forEach(btn => {
+        btn.addEventListener("click", () => toggleChapterDone(btn.dataset.toggleCh));
+      });
+      container.querySelectorAll("[data-ask-ch]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          switchTab("bot");
+          handleUserQuery(btn.dataset.askCh);
+        });
+      });
+    }
+
+    // ==========================================
+    // 7. RENDER SUB-TOPICS & 15-20 Qs (TAB 3)
+    // ==========================================
+    function renderTopics() {
+      const container = document.getElementById("topics-container");
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = CHAPTERS.filter(ch => {
+        if (state.subjectFilter !== "ALL" && ch.subject !== state.subjectFilter) return false;
+        if (!q) return true;
+        return (
+          ch.name.toLowerCase().includes(q) ||
+          ch.subject.toLowerCase().includes(q) ||
+          ch.subtopics.some(s => s.toLowerCase().includes(q)) ||
+          ch.keywords.some(k => k.includes(q))
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
+            Koi matching chapter ya sub-topic nahi mila. Filter ya search clear karke dekhein.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(ch => {
+        const isDone = !!state.completedChapters[ch.id];
+        const qCount = state.questionCounts[ch.id] || 0;
+        const qPct = Math.min(100, Math.round((qCount / 20) * 100));
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${subjectBadge(ch.subject)}">${ch.subject}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${tierBadge(ch.tier)}">Tier ${ch.tier} &bull; ${ch.days}</span>
+                  </div>
+                  <h3 class="text-base font-bold text-slate-900 mt-1.5">${ch.name}</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">📌 ${ch.prereq}</p>
+                </div>
+                <button type="button" data-ch-done="${ch.id}"
+                  class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg border transition-colors ${isDone ? "bg-emerald-600 text-white border-emerald-600" : "bg-slate-50 text-slate-600 border-slate-200 hover:border-indigo-400"}">
+                  ${isDone ? "✓ Done" : "Mark Done"}
+                </button>
+              </div>
+
+              <!-- Sub-topics checklist -->
+              <div class="space-y-1.5 pt-1">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Most Repeated Sub-topics</div>
+                ${ch.subtopics.map((st, idx) => {
+                  const checked = !!state.checkedSubtopics[`${ch.id}::${idx}`];
+                  return `
+                    <label class="flex items-start gap-2 text-xs sm:text-sm cursor-pointer p-1.5 rounded-lg hover:bg-slate-50 transition-colors">
+                      <input type="checkbox" data-sub-ch="${ch.id}" data-sub-idx="${idx}" ${checked ? "checked" : ""}
+                        class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                      <span class="${checked ? "line-through text-slate-400" : "text-slate-700"}">${st}</span>
+                    </label>
+                  `;
+                }).join("")}
+              </div>
+              <!-- Key Formulas -->
+              <div class="pt-1">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-500 mb-1">📐 Key Formulas</div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+                  ${(ch.formulas || []).map(f => `
+                    <div class="text-xs leading-relaxed">
+                      <span class="font-semibold text-slate-700">${f.label}:</span>
+                      <code class="ml-1 font-mono text-[11px] bg-white border border-slate-200 text-indigo-900 px-1.5 py-0.5 rounded">${f.expr}</code>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+
+            <!-- 15-20 Qs Pro-Tip Tracker -->
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-700">🎯 15-20 Qs Practice Target</span>
+                <span class="font-bold ${qCount >= 15 ? "text-emerald-600" : "text-indigo-600"}">${qCount} / 20 Qs ${qCount >= 15 ? "✓" : ""}</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${qCount >= 15 ? "bg-emerald-500" : "bg-indigo-500"} transition-all duration-300" style="width: ${qPct}%"></div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-q-add="${ch.id}" data-delta="5" class="flex-1 text-xs font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 py-1.5 rounded-lg transition-colors">+5 Qs</button>
+                <button type="button" data-q-add="${ch.id}" data-delta="15" class="flex-1 text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 py-1.5 rounded-lg transition-colors">+15 Qs</button>
+                <button type="button" data-q-add="${ch.id}" data-delta="-5" class="text-xs font-medium bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-500 px-2.5 py-1.5 rounded-lg transition-colors">-5</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-ch-done]").forEach(btn => {
+        btn.addEventListener("click", () => toggleChapterDone(btn.dataset.chDone));
+      });
+      container.querySelectorAll("[data-sub-ch]").forEach(chk => {
+        chk.addEventListener("change", () => toggleSubtopic(chk.dataset.subCh, chk.dataset.subIdx));
+      });
+      container.querySelectorAll("[data-q-add]").forEach(btn => {
+        btn.addEventListener("click", () => addQuestions(btn.dataset.qAdd, Number(btn.dataset.delta)));
+      });
+    }
+
+    document.querySelectorAll(".subj-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.subjectFilter = btn.dataset.subject;
+        document.querySelectorAll(".subj-filter").forEach(b => {
+          const active = b.dataset.subject === state.subjectFilter;
+          b.classList.toggle("bg-white", active);
+          b.classList.toggle("text-slate-900", active);
+          b.classList.toggle("shadow-sm", active);
+          b.classList.toggle("font-semibold", active);
+          b.classList.toggle("text-slate-600", !active);
+          b.classList.toggle("font-medium", !active);
+        });
+        renderTopics();
+      });
+    });
+
+    document.getElementById("topic-search").addEventListener("input", e => {
+      state.searchQuery = e.target.value;
+      renderTopics();
+    });
+
+    // ==========================================
+    // 8. SMART STUDY BOT ENGINE (TAB 1)
+    // ==========================================
+    const chatMessagesEl = document.getElementById("chat-messages");
+
+    function appendMessage(sender, htmlContent) {
+      const wrapper = document.createElement("div");
+      wrapper.className = `msg-enter flex ${sender === "user" ? "justify-end" : "justify-start"}`;
+
+      if (sender === "user") {
+        wrapper.innerHTML = `
+          <div class="max-w-[85%] sm:max-w-[75%] bg-indigo-600 text-white text-sm px-4 py-2.5 rounded-2xl rounded-br-sm shadow-sm">
+            ${htmlContent}
+          </div>
+        `;
+      } else {
+        wrapper.innerHTML = `
+          <div class="max-w-[92%] sm:max-w-[82%] flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+              🤖
+            </div>
+            <div class="bg-white border border-slate-200 text-slate-800 text-sm px-4 py-3 rounded-2xl rounded-tl-sm shadow-sm space-y-2.5 flex-1">
+              ${htmlContent}
+            </div>
+          </div>
+        `;
+      }
+
+      chatMessagesEl.appendChild(wrapper);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+
+      // Bind any interactive bot buttons inside the newly added message
+      wrapper.querySelectorAll("[data-bot-done]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          toggleChapterDone(btn.dataset.botDone);
+          btn.textContent = state.completedChapters[btn.dataset.botDone] ? "✓ Completed" : "Mark Done";
+          btn.classList.toggle("bg-emerald-600", !!state.completedChapters[btn.dataset.botDone]);
+          btn.classList.toggle("text-white", !!state.completedChapters[btn.dataset.botDone]);
+        });
+      });
+      wrapper.querySelectorAll("[data-bot-q15]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          addQuestions(btn.dataset.botQ15, 15);
+          btn.textContent = `Qs: ${state.questionCounts[btn.dataset.botQ15] || 0}/20`;
+        });
+      });
+      wrapper.querySelectorAll("[data-bot-ask]").forEach(btn => {
+        btn.addEventListener("click", () => handleUserQuery(btn.dataset.botAsk));
+      });
+    }
+
+    function renderChapterCardForBot(ch) {
+      const isDone = !!state.completedChapters[ch.id];
+      const qCount = state.questionCounts[ch.id] || 0;
+      return `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${subjectBadge(ch.subject)}">${ch.subject}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${tierBadge(ch.tier)}">Tier ${ch.tier} (${ch.days})</span>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-500">Qs: ${qCount}/20</span>
+          </div>
+          <div class="font-bold text-slate-900 text-sm">${ch.name}</div>
+          <div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1">📌 ${ch.prereq}</div>
+          <div>
+            <div class="text-[11px] font-bold uppercase text-slate-400 mb-1">Most Repeated Sub-topics:</div>
+            <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700">
+              ${ch.subtopics.map(s => `<li>${s}</li>`).join("")}
+            </ul>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase text-indigo-500 mb-1">📐 Key Formulas &amp; Concepts:</div>
+            <div class="bg-white border border-slate-200 rounded-lg p-2 space-y-1">
+              ${(ch.formulas || []).map(f => `
+                <div class="text-xs leading-snug">
+                  <span class="font-semibold text-slate-700">${f.label}:</span>
+                  <span class="font-mono text-[11px] text-indigo-900 bg-indigo-50/70 px-1.5 py-0.5 rounded">${f.expr}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" data-bot-done="${ch.id}" class="text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-300 hover:border-emerald-500 transition-colors ${isDone ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700"}">
+              ${isDone ? "✓ Completed" : "Mark Done"}
+            </button>
+            <button type="button" data-bot-q15="${ch.id}" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors">
+              +15 Qs Done
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function generateBotReply(rawQuery) {
+      const q = rawQuery.trim().toLowerCase();
+
+      // 1. Progress check
+      if (q.includes("progress") || q.includes("kitna") || q.includes("status") || q.includes("report")) {
+        const done = CHAPTERS.filter(c => state.completedChapters[c.id]);
+        const pending = CHAPTERS.filter(c => !state.completedChapters[c.id]);
+        const totalQs = CHAPTERS.reduce((s, c) => s + (state.questionCounts[c.id] || 0), 0);
+        const nextUp = pending[0];
+        return `
+          <p class="font-semibold text-slate-900">📊 आपका Current Study Progress:</p>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+              <div class="text-lg font-bold text-emerald-700">${done.length}/${CHAPTERS.length}</div>
+              <div class="text-[11px] text-emerald-800">Chapters Done</div>
+            </div>
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2">
+              <div class="text-lg font-bold text-indigo-700">${totalQs}</div>
+              <div class="text-[11px] text-indigo-800">Total Qs Solved</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+              <div class="text-lg font-bold text-amber-700">${pending.length}</div>
+              <div class="text-[11px] text-amber-800">Remaining</div>
+            </div>
+          </div>
+          ${nextUp ? `<p class="text-xs sm:text-sm text-slate-700">👉 अगला recommended चैप्टर: <strong>${nextUp.name}</strong> (${nextUp.subject}, Tier ${nextUp.tier})</p>` : `<p class="text-sm font-bold text-emerald-700">🎉 शाबाश! आपने सभी 19 चैप्टर्स पूरे कर लिए हैं! अब सिर्फ Sub-topics के 15-20 सवाल रिवाइज करें।</p>`}
+        `;
+      }
+
+      // 1b. Formulas overview query
+      if (q === "formula" || q === "formulas" || q === "formula sheet" || q.includes("all formula") || q.includes("sare formula")) {
+        return `
+          <p class="font-bold text-slate-900">📐 सभी 19 Chapters के Formulas Bot में जोड़ दिए गए हैं!</p>
+          <p class="text-xs sm:text-sm text-slate-700">आप किसी भी चैप्टर का नाम (जैसे <strong>"Dual Nature"</strong>, <strong>"Arrhenius"</strong>, <strong>"Cramer"</strong>) लिखें, या ऊपर <strong>📐 Formula Sheet</strong> टैब पर क्लिक करके पूरा शीट देखें।</p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" data-bot-ask="Atoms & Nuclei" class="text-xs bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-lg font-medium">Atoms &amp; Nuclei</button>
+            <button type="button" data-bot-ask="Chemical Kinetics" class="text-xs bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-1 rounded-lg font-medium">Chemical Kinetics</button>
+            <button type="button" data-bot-ask="3D Geometry" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded-lg font-medium">3D Geometry</button>
+          </div>
+        `;
+      }
+
+      // 2. Pro-tip
+      if (q.includes("tip") || q.includes("kam samay") || q.includes("short") || q.includes("15-20")) {
+        return `
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-indigo-950">
+            <div class="font-bold text-sm mb-1">💡 प्रो-टिप (कम समय के लिए Best Strategy):</div>
+            <p class="text-xs sm:text-sm">${PRO_TIP}</p>
+          </div>
+        `;
+      }
+
+      // 3. "Aaj kya padhun?" / Next recommended
+      if (q.includes("aaj") || q.includes("today") || q.includes("next") || q.includes("kya padhun") || q.includes("start")) {
+        const nextChapters = CHAPTERS.filter(c => !state.completedChapters[c.id]).slice(0, 2);
+        if (nextChapters.length === 0) {
+          return `<p class="font-semibold text-emerald-700">🎉 सारे चैप्टर्स Complete हैं! अब <strong>Sub-topics &amp; 15-20 Qs</strong> टैब से रिवीजन करें।</p>`;
+        }
+        return `
+          <p class="font-semibold text-slate-900">📅 Priority Order के हिसाब से आज ये शुरू करें:</p>
+          ${nextChapters.map(renderChapterCardForBot).join("")}
+        `;
+      }
+
+      // 4. Specific Day query (e.g. "Day 5", "day 12")
+      const dayMatch = q.match(/day\s*(\d+)/i);
+      if (dayMatch) {
+        const dayNum = Number(dayMatch[1]);
+        if (dayNum < 1 || dayNum > 21) {
+          return `<p>यह 21-दिन का प्लान है! कृपया <strong>Day 1</strong> से <strong>Day 21</strong> के बीच कोई दिन पूछें।</p>`;
+        }
+        const tierNum = dayNum <= 7 ? 1 : dayNum <= 15 ? 2 : 3;
+        const tierObj = TIERS.find(t => t.id === tierNum);
+        const dayChapters = CHAPTERS.filter(c => {
+          const nums = c.days.match(/\d+/g).map(Number);
+          if (nums.length === 1) return nums[0] === dayNum;
+          return dayNum >= nums[0] && dayNum <= nums[1];
+        });
+        return `
+          <p class="font-semibold text-slate-900">📅 Day ${dayNum} Plan (${tierObj.daysLabel} &bull; Tier ${tierNum}):</p>
+          <p class="text-xs text-slate-600">${tierObj.desc}</p>
+          ${dayChapters.length ? dayChapters.map(renderChapterCardForBot).join("") : `<p class="text-xs text-slate-600">इस दिन पिछले Tier ${tierNum} चैप्टर्स के 15-20 सवाल रिवाइज करें।</p>`}
+        `;
+      }
+
+      // 5. Tier queries
+      if (q.includes("tier 1") || q.includes("tier1") || q.includes("pahle 7") || q.includes("7 din")) {
+        return renderTierReply(TIERS[0]);
+      }
+      if (q.includes("tier 2") || q.includes("tier2") || q.includes("8 din")) {
+        return renderTierReply(TIERS[1]);
+      }
+      if (q.includes("tier 3") || q.includes("tier3") || q.includes("6 din") || q.includes("aakhiri")) {
+        return renderTierReply(TIERS[2]);
+      }
+
+      // 6. Subject queries
+      if (q === "physics" || q === "physics topics" || (q.includes("physics") && !CHAPTERS.some(c => q.includes(c.name.toLowerCase())))) {
+        return renderSubjectReply("Physics");
+      }
+      if (q === "chemistry" || q === "chemistry topics" || (q.includes("chemistry") && !CHAPTERS.some(c => q.includes(c.name.toLowerCase())))) {
+        return renderSubjectReply("Chemistry");
+      }
+      if (q === "maths" || q === "math" || q === "maths topics" || (q.includes("math") && !CHAPTERS.some(c => q.includes(c.name.toLowerCase())))) {
+        return renderSubjectReply("Maths");
+      }
+
+      // 7. Chapter or Sub-topic keyword search
+      const matched = CHAPTERS.filter(ch =>
+        ch.name.toLowerCase().includes(q) ||
+        q.includes(ch.name.toLowerCase()) ||
+        ch.subtopics.some(s => s.toLowerCase().includes(q)) ||
+        (ch.formulas || []).some(f => f.label.toLowerCase().includes(q) || f.expr.toLowerCase().includes(q)) ||
+        ch.keywords.some(k => q.includes(k) || k.includes(q))
+      );
+
+      if (matched.length > 0) {
+        return `
+          <p class="font-semibold text-slate-900">🎯 "${rawQuery}" से जुड़े ज़रूरी चैप्टर्स और Sub-topics:</p>
+          ${matched.slice(0, 3).map(renderChapterCardForBot).join("")}
+        `;
+      }
+
+      // 8. Fallback help
+      return `
+        <p class="font-semibold text-slate-900">मैं आपकी 21-Day PCM Study में मदद कर सकता हूँ! आप मुझसे ये पूछ सकते हैं:</p>
+        <ul class="list-disc pl-4 text-xs sm:text-sm space-y-1 text-slate-700">
+          <li><strong>"Aaj kya padhun?"</strong> — आपका अगला बेस्ट चैप्टर</li>
+          <li><strong>"Tier 1"</strong>, <strong>"Tier 2"</strong>, या <strong>"Tier 3"</strong> — पढ़ने का सही क्रम</li>
+          <li><strong>"Physics"</strong>, <strong>"Chemistry"</strong>, या <strong>"Maths"</strong> — सब्जेक्ट के सभी चैप्टर्स</li>
+          <li>कोई भी चैप्टर या टॉपिक, जैसे: <strong>"Determinants"</strong>, <strong>"Bohr"</strong>, <strong>"KMnO4"</strong>, <strong>"Day 10"</strong></li>
+          <li><strong>"Progress"</strong> — आपका चैप्टर और 15-20 Qs का स्टेटस</li>
+        </ul>
+      `;
+    }
+
+    function renderTierReply(tier) {
+      const chs = CHAPTERS.filter(c => c.tier === tier.id);
+      return `
+        <div class="space-y-2">
+          <div class="font-bold text-slate-900">${tier.title}</div>
+          <p class="text-xs text-slate-600">${tier.desc}</p>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+            ${tier.sequences.map(s => `
+              <div class="text-xs">
+                <span class="font-bold">${s.subject}:</span> ${s.flow}
+                ${s.note ? `<div class="text-amber-700 mt-0.5">⚠️ ${s.note}</div>` : ""}
+              </div>
+            `).join("")}
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${chs.map(c => `<button type="button" data-bot-ask="${c.name}" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-medium px-2.5 py-1 rounded-lg border border-indigo-200">${c.name}</button>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSubjectReply(subj) {
+      const chs = CHAPTERS.filter(c => c.subject === subj);
+      return `
+        <p class="font-bold text-slate-900">📚 ${subj} के Most Repeated Chapters (${chs.length}):</p>
+        <div class="space-y-2">
+          ${chs.map(c => `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-slate-900 text-xs sm:text-sm">${c.name} <span class="text-slate-400 font-normal">(Tier ${c.tier})</span></span>
+                <button type="button" data-bot-ask="${c.name}" class="text-xs text-indigo-600 font-semibold hover:underline">Sub-topics देखें &rarr;</button>
+              </div>
+              <div class="text-[11px] text-slate-600 mt-1">${c.subtopics.join(" &bull; ")}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function handleUserQuery(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      appendMessage("user", clean.replace(/</g, "&lt;").replace(/>/g, "&gt;"));
+      const reply = generateBotReply(clean);
+      setTimeout(() => {
+        appendMessage("bot", reply);
+      }, 150);
+    }
+
+    document.getElementById("chat-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      handleUserQuery(input.value);
+      input.value = "";
+    });
+
+    document.querySelectorAll(".quick-ask").forEach(btn => {
+      btn.addEventListener("click", () => handleUserQuery(btn.dataset.query));
+    });
+
+    document.getElementById("reset-progress-btn").addEventListener("click", () => {
+      state.completedChapters = {};
+      state.checkedSubtopics = {};
+      state.questionCounts = {};
+      saveState();
+      updateProgressUI();
+      renderRoadmap();
+      renderTopics();
+      showToast("🔄 Progress reset ho gaya hai!");
+    });
+
+    // ==========================================
+    // 8b. RENDER FORMULA SHEET (TAB 4)
+    // ==========================================
+    let formulaSubjectFilter = "ALL";
+    let formulaSearchQuery = "";
+
+    function renderFormulas() {
+      const container = document.getElementById("formulas-container");
+      const q = formulaSearchQuery.trim().toLowerCase();
+      const filtered = CHAPTERS.filter(ch => {
+        if (formulaSubjectFilter !== "ALL" && ch.subject !== formulaSubjectFilter) return false;
+        if (!q) return true;
+        return (
+          ch.name.toLowerCase().includes(q) ||
+          ch.subject.toLowerCase().includes(q) ||
+          (ch.formulas || []).some(f => f.label.toLowerCase().includes(q) || f.expr.toLowerCase().includes(q))
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">Koi matching formula nahi mila.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(ch => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${subjectBadge(ch.subject)}">${ch.subject}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${tierBadge(ch.tier)}">Tier ${ch.tier}</span>
+            </div>
+            <button type="button" data-f-ask="${ch.name}" class="text-xs text-indigo-600 font-semibold hover:underline">Open in Bot &rarr;</button>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">${ch.name}</h3>
+          <div class="space-y-1.5">
+            ${(ch.formulas || []).map(f => `
+              <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs leading-relaxed">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-semibold text-slate-700">${f.label}</div>
+                  <button type="button" data-copy-formula="${f.expr.replace(/"/g, '&quot;')}" class="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 bg-white border border-slate-200 px-1.5 py-0.5 rounded shrink-0">Copy</button>
+                </div>
+                <div class="font-mono text-[11px] sm:text-xs text-indigo-900 bg-white border border-slate-200 rounded-lg px-2 py-1 mt-1 overflow-x-auto">${f.expr}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll("[data-f-ask]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          switchTab("bot");
+          handleUserQuery(btn.dataset.fAsk);
+        });
+      });
+      container.querySelectorAll("[data-copy-formula]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          copyFormulaText(btn.dataset.copyFormula);
+        });
+      });
+    }
+
+    document.querySelectorAll(".formula-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        formulaSubjectFilter = btn.dataset.fsubject;
+        document.querySelectorAll(".formula-filter").forEach(b => {
+          const active = b.dataset.fsubject === formulaSubjectFilter;
+          b.classList.toggle("bg-white", active);
+          b.classList.toggle("text-slate-900", active);
+          b.classList.toggle("shadow-sm", active);
+          b.classList.toggle("font-semibold", active);
+          b.classList.toggle("text-slate-600", !active);
+          b.classList.toggle("font-medium", !active);
+        });
+        renderFormulas();
+      });
+    });
+
+    document.getElementById("formula-search").addEventListener("input", e => {
+      formulaSearchQuery = e.target.value;
+      renderFormulas();
+    });
+
+    // ==========================================
+    // 9. INITIALIZE APP
+    // ==========================================
+    function init() {
+      updateProgressUI();
+      renderRoadmap();
+      renderTopics();
+
+      // Welcome Bot Message
+      appendMessage("bot", `
+        <p class="font-bold text-slate-900 text-sm sm:text-base">नमस्ते! 👋 मैं आपका PCM 21-Day Smart Study Bot हूँ।</p>
+        <p class="text-xs sm:text-sm text-slate-700">मैंने आपके दिए हुए <strong>Tier 1 (7 दिन)</strong>, <strong>Tier 2 (8 दिन)</strong>, <strong>Tier 3 (6 दिन)</strong> के Priority Order और <strong>Physics, Chemistry, Maths</strong> के सभी Most Repeated Sub-topics को यहाँ organise कर दिया है।</p>
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          <button type="button" data-bot-ask="Aaj kya padhun?" class="text-xs font-semibold bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 transition-colors">🚀 Aaj ka Target Dekhein</button>
+          <button type="button" data-bot-ask="Tier 1" class="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg hover:bg-emerald-100 transition-colors">Tier 1 Plan</button>
+          <button type="button" data-bot-ask="Pro tip" class="text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-lg hover:bg-amber-100 transition-colors">💡 Pro-Tip</button>
+        </div>
+      `);
+    }
+
+    // ==========================================
+    // 10. PRO FEATURES: COPY, THEME, TIMER, CLEAR CHAT
+    // ==========================================
+    function copyFormulaText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("📋 Formula copied!")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("📋 Formula copied!");
+      } catch (e) {
+        showToast("⚠️ Copy failed");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Dark/Light Theme Toggle
+    const themeBtn = document.getElementById("theme-toggle-btn");
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle("dark", dark);
+      themeBtn.textContent = dark ? "☀️" : "🌙";
+      try { localStorage.setItem("pcm_bot_dark", dark ? "1" : "0"); } catch (e) {}
+    }
+    try {
+      if (localStorage.getItem("pcm_bot_dark") === "1") applyTheme(true);
+    } catch (e) {}
+    themeBtn.addEventListener("click", () => {
+      applyTheme(!document.documentElement.classList.contains("dark"));
+    });
+
+    // Pomodoro 25-Min Focus Timer
+    let timerSeconds = 25 * 60;
+    let timerInterval = null;
+    const timerDisplay = document.getElementById("timer-display");
+    const timerToggleBtn = document.getElementById("timer-toggle-btn");
+
+    function renderTimer() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    timerToggleBtn.addEventListener("click", () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerToggleBtn.textContent = "Start";
+      } else {
+        timerToggleBtn.textContent = "Pause";
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            renderTimer();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerToggleBtn.textContent = "Start";
+            showToast("⏰ 25-Min Focus Session Complete! 5 min break lein.");
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById("timer-reset-btn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 25 * 60;
+      timerToggleBtn.textContent = "Start";
+      renderTimer();
+    });
+
+    // Clear Chat
+    document.getElementById("clear-chat-btn").addEventListener("click", () => {
+      chatMessagesEl.innerHTML = "";
+      initWelcomeMessage();
+      showToast("🧹 Chat cleared!");
+    });
+
+    function initWelcomeMessage() {
+      appendMessage("bot", `
+        <p class="font-bold text-slate-900 text-sm sm:text-base">नमस्ते! 👋 मैं आपका PCM 21-Day Smart Study Bot हूँ।</p>
+        <p class="text-xs sm:text-sm text-slate-700">मैंने आपके दिए हुए <strong>Tier 1 (7 दिन)</strong>, <strong>Tier 2 (8 दिन)</strong>, <strong>Tier 3 (6 दिन)</strong> के Priority Order और <strong>Physics, Chemistry, Maths</strong> के सभी Most Repeated Sub-topics + Formulas को यहाँ organise कर दिया है।</p>
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          <button type="button" data-bot-ask="Aaj kya padhun?" class="text-xs font-semibold bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 transition-colors">🚀 Aaj ka Target Dekhein</button>
+          <button type="button" data-bot-ask="Formulas" class="text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-lg hover:bg-indigo-100 transition-colors">📐 Formulas</button>
+          <button type="button" data-bot-ask="Tier 1" class="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg hover:bg-emerald-100 transition-colors">Tier 1 Plan</button>
+          <button type="button" data-bot-ask="Pro tip" class="text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-lg hover:bg-amber-100 transition-colors">💡 Pro-Tip</button>
+        </div>
+      `);
+    }
+
+    init();
+  </script>
+</body>
+</html>
